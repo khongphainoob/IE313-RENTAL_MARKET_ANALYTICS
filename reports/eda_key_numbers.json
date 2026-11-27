@@ -1,0 +1,285 @@
+{
+  "n_raw": 7046,
+  "n_clean": 6324,
+  "n_rooms": 6104,
+  "missing_pct": {
+    "Giá": 0.0,
+    "Tên đường": 1.1,
+    "Diện tích": 3.5,
+    "Mặt tiền/hẻm": 28.4,
+    "Nội thất": 29.6,
+    "Tiền cọc": 32.1
+  },
+  "size_missing_by_region_pct": {
+    "Bình Dương": 44.9,
+    "Tp Hồ Chí Minh": 0.1
+  },
+  "raw_price_max_million": 8700.0,
+  "raw_size_max_m2": 10000.0,
+  "distance": {
+    "spearman_rho_ppm2": -0.492,
+    "by_bin": [
+      {
+        "dist_bin": "0-3",
+        "n": 923,
+        "med_ppm2": 180.0,
+        "med_price": 4.5
+      },
+      {
+        "dist_bin": "3-6",
+        "n": 2081,
+        "med_ppm2": 166.7,
+        "med_price": 4.3
+      },
+      {
+        "dist_bin": "6-10",
+        "n": 2036,
+        "med_ppm2": 138.9,
+        "med_price": 3.5
+      },
+      {
+        "dist_bin": "10-15",
+        "n": 934,
+        "med_ppm2": 117.5,
+        "med_price": 2.8
+      },
+      {
+        "dist_bin": "15-25",
+        "n": 320,
+        "med_ppm2": 100.0,
+        "med_price": 2.0
+      },
+      {
+        "dist_bin": ">25",
+        "n": 30,
+        "med_ppm2": 77.5,
+        "med_price": 1.6
+      }
+    ]
+  },
+  "district": {
+    "kruskal_H": 1682.3,
+    "p_value": 0.0,
+    "eta2": 0.263,
+    "by_area": [
+      {
+        "area_group": "Thành phố Thuận An",
+        "n": 93,
+        "med_ppm2": 91.7,
+        "med_price": 1.8
+      },
+      {
+        "area_group": "Thành phố Thủ Dầu Một",
+        "n": 30,
+        "med_ppm2": 100.0,
+        "med_price": 2.0
+      },
+      {
+        "area_group": "Thành phố Dĩ An",
+        "n": 139,
+        "med_ppm2": 104.0,
+        "med_price": 2.3
+      },
+      {
+        "area_group": "Huyện Hóc Môn",
+        "n": 133,
+        "med_ppm2": 110.0,
+        "med_price": 2.6
+      },
+      {
+        "area_group": "Quận Bình Tân",
+        "n": 392,
+        "med_ppm2": 116.7,
+        "med_price": 2.9
+      },
+      {
+        "area_group": "Quận 12",
+        "n": 385,
+        "med_ppm2": 120.0,
+        "med_price": 2.8
+      },
+      {
+        "area_group": "Huyện Bình Chánh",
+        "n": 185,
+        "med_ppm2": 125.0,
+        "med_price": 3.0
+      },
+      {
+        "area_group": "Quận Tân Phú",
+        "n": 405,
+        "med_ppm2": 130.8,
+        "med_price": 3.5
+      },
+      {
+        "area_group": "Quận 6",
+        "n": 265,
+        "med_ppm2": 133.3,
+        "med_price": 3.5
+      },
+      {
+        "area_group": "Huyện Nhà Bè",
+        "n": 137,
+        "med_ppm2": 140.0,
+        "med_price": 3.3
+      },
+      {
+        "area_group": "Thành phố Thủ Đức",
+        "n": 398,
+        "med_ppm2": 140.0,
+        "med_price": 3.5
+      },
+      {
+        "area_group": "Quận 11",
+        "n": 208,
+        "med_ppm2": 150.0,
+        "med_price": 3.8
+      },
+      {
+        "area_group": "Quận Gò Vấp",
+        "n": 397,
+        "med_ppm2": 150.0,
+        "med_price": 3.5
+      },
+      {
+        "area_group": "Quận Tân Bình",
+        "n": 367,
+        "med_ppm2": 156.0,
+        "med_price": 4.0
+      },
+      {
+        "area_group": "Quận 8",
+        "n": 350,
+        "med_ppm2": 156.9,
+        "med_price": 4.0
+      },
+      {
+        "area_group": "Quận 7",
+        "n": 354,
+        "med_ppm2": 160.0,
+        "med_price": 4.0
+      },
+      {
+        "area_group": "Quận Bình Thạnh",
+        "n": 386,
+        "med_ppm2": 160.0,
+        "med_price": 4.2
+      },
+      {
+        "area_group": "Quận 5",
+        "n": 259,
+        "med_ppm2": 166.7,
+        "med_price": 4.3
+      },
+      {
+        "area_group": "Quận Phú Nhuận",
+        "n": 352,
+        "med_ppm2": 174.0,
+        "med_price": 4.5
+      },
+      {
+        "area_group": "Quận 10",
+        "n": 358,
+        "med_ppm2": 175.0,
+        "med_price": 4.5
+      },
+      {
+        "area_group": "Quận 4",
+        "n": 156,
+        "med_ppm2": 178.9,
+        "med_price": 4.0
+      },
+      {
+        "area_group": "Quận 3",
+        "n": 290,
+        "med_ppm2": 180.0,
+        "med_price": 4.5
+      },
+      {
+        "area_group": "Quận 1",
+        "n": 258,
+        "med_ppm2": 193.9,
+        "med_price": 5.5
+      }
+    ]
+  },
+  "size": {
+    "rho_price": 0.564,
+    "rho_ppm2": -0.271
+  },
+  "amenities": [
+    {
+      "amenity": "Máy lạnh",
+      "share_pct": 37.5,
+      "raw_premium_pct": 3.1,
+      "within_district_premium_pct": 3.9,
+      "p_value": 5.025713954764306e-08
+    },
+    {
+      "amenity": "Gác lửng",
+      "share_pct": 25.5,
+      "raw_premium_pct": -13.0,
+      "within_district_premium_pct": -6.7,
+      "p_value": 4.837378214722043e-44
+    },
+    {
+      "amenity": "Giờ tự do",
+      "share_pct": 55.3,
+      "raw_premium_pct": 0.0,
+      "within_district_premium_pct": 1.3,
+      "p_value": 0.8589273992701567
+    },
+    {
+      "amenity": "Ban công/cửa sổ",
+      "share_pct": 50.5,
+      "raw_premium_pct": 2.3,
+      "within_district_premium_pct": 1.9,
+      "p_value": 2.092754842330197e-07
+    }
+  ],
+  "mezzanine_median_dist_km": {
+    "khong_gac": 5.87,
+    "co_gac": 7.67
+  },
+  "mezzanine_eq_tier2": true,
+  "deposit_eq_1month_pct": 80.9,
+  "dorm": {
+    "n": 220,
+    "pct": 3.5,
+    "median_price": 1.7,
+    "room_median_price": 3.7
+  },
+  "seller": [
+    {
+      "seller_type": "Chính chủ",
+      "n": 1700,
+      "med_price": 3.2
+    },
+    {
+      "seller_type": "Môi giới công khai",
+      "n": 4520,
+      "med_price": 3.8
+    },
+    {
+      "seller_type": "Môi giới trá hình",
+      "n": 104,
+      "med_price": 3.5
+    }
+  ],
+  "model_report_keys": [
+    "generated_at",
+    "n_listings",
+    "n_model_listings",
+    "n_shared_dorm_excluded",
+    "cv",
+    "target",
+    "excluded_leaky_features",
+    "features_used",
+    "best_model",
+    "benchmarks",
+    "best_metrics",
+    "ablation",
+    "deal_thresholds_gap_pct",
+    "deal_breakdown",
+    "total_scored_records"
+  ]
+}
