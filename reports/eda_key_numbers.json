@@ -281,5 +281,96 @@
     "deal_thresholds_gap_pct",
     "deal_breakdown",
     "total_scored_records"
-  ]
+  ],
+  "target": {
+    "mean": 3.82,
+    "median": 3.7,
+    "skew": 0.8,
+    "skew_log": -0.56,
+    "boxplot_upper_whisker": 7.3,
+    "n_above_whisker": 162,
+    "pct_above_whisker": 2.6,
+    "pct_2_to_5_million": 73.7
+  },
+  "correlation_with_price": [
+    {
+      "feature": "Diện tích",
+      "pearson_r": 0.603,
+      "pearson_p": 0.0,
+      "spearman_rho": 0.599,
+      "spearman_p": 0.0
+    },
+    {
+      "feature": "KC tới Q.1",
+      "pearson_r": -0.494,
+      "pearson_p": 0.0,
+      "spearman_rho": -0.536,
+      "spearman_p": 0.0
+    },
+    {
+      "feature": "KC tới ĐHQG",
+      "pearson_r": -0.071,
+      "pearson_p": 2.588290301124512e-08,
+      "spearman_rho": -0.146,
+      "spearman_p": 2.7338789487174793e-30
+    },
+    {
+      "feature": "Số ảnh",
+      "pearson_r": 0.214,
+      "pearson_p": 2.9715104910653223e-64,
+      "spearman_rho": 0.232,
+      "spearman_p": 4.232975728741527e-75
+    },
+    {
+      "feature": "Độ dài mô tả",
+      "pearson_r": 0.098,
+      "pearson_p": 2.2426054871885435e-14,
+      "spearman_rho": 0.121,
+      "spearman_p": 1.780525145114704e-21
+    },
+    {
+      "feature": "Tuổi tin",
+      "pearson_r": -0.039,
+      "pearson_p": 0.003819695100565242,
+      "spearman_rho": -0.046,
+      "spearman_p": 0.0007461926359680599
+    },
+    {
+      "feature": "Tiền cọc",
+      "pearson_r": 0.833,
+      "pearson_p": 0.0,
+      "spearman_rho": 0.861,
+      "spearman_p": 0.0
+    }
+  ],
+  "anova_ppm2": {
+    "Quận/huyện": {
+      "k_groups": 25,
+      "F": 113.5,
+      "p_anova": 0.0,
+      "H": 1904.5,
+      "p_kruskal": 0.0
+    },
+    "Nội thất": {
+      "k_groups": 4,
+      "F": 85.9,
+      "p_anova": 1.85130444605935e-54,
+      "H": 260.7,
+      "p_kruskal": 3.1264444212914405e-56
+    },
+    "Phân khúc K-Means": {
+      "k_groups": 3,
+      "F": 1202.5,
+      "p_anova": 0.0,
+      "H": 1790.8,
+      "p_kruskal": 0.0
+    },
+    "Loại người đăng": {
+      "k_groups": 3,
+      "F": 2.0,
+      "p_anova": 0.1370619473420469,
+      "H": 8.1,
+      "p_kruskal": 0.0174280734349056
+    }
+  }
 }

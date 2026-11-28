@@ -9,6 +9,9 @@ Chạy từ thư mục gốc dự án:
     reports/figures/fig_b1_distance_decay.png     - đơn giá giảm theo khoảng cách tới Q.1 + theo quận
     reports/figures/fig_b2_amenity_confounding.png- phần bù tiện ích: so sánh thô vs. trong cùng quận
     reports/figures/fig_b3_data_traps.png         - tiền cọc = 1 tháng (rò rỉ) + tin KTX/ở ghép
+    reports/figures/fig_b4_target_distribution.png- phân phối giá: histogram, boxplot, log(giá)
+    reports/figures/fig_b5_correlation.png        - ma trận tương quan Pearson & Spearman
+    (ANOVA F-test + Kruskal-Wallis theo quận/nội thất/phân khúc chỉ ghi vào JSON)
     reports/eda_key_numbers.json                  - toàn bộ con số dùng trong báo cáo/slide
 """
 
@@ -199,6 +202,81 @@ def main(raw_path: Path = RAW):
     ax.set_title("Tin KTX/ở ghép: giá theo giường, không phải 'tin rẻ'", fontweight="bold")
     ax.legend(fontsize=8)
     save(fig, "fig_b3_data_traps.png")
+
+    # ---------------- (b4) Phân phối biến mục tiêu ----------------
+    pr = df["price_million"]
+    q1, q3 = pr.quantile([0.25, 0.75])
+    upper = q3 + 1.5 * (q3 - q1)
+    K["target"] = {"mean": round(pr.mean(), 2), "median": round(pr.median(), 2),
+                   "skew": round(pr.skew(), 2), "skew_log": round(np.log(pr).skew(), 2),
+                   "boxplot_upper_whisker": round(upper, 2),
+                   "n_above_whisker": int((pr > upper).sum()),
+                   "pct_above_whisker": round((pr > upper).mean() * 100, 1),
+                   "pct_2_to_5_million": round(pr.between(2, 5).mean() * 100, 1)}
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.2), gridspec_kw={"width_ratios": [1.4, 0.6, 1]})
+    ax = axes[0]
+    ax.hist(pr, bins=np.arange(0, 14, 0.25), color=BLUE)
+    ax.axvline(pr.median(), color=ORANGE, lw=2, label=f"Trung vị {pr.median():.2f}")
+    ax.axvline(pr.mean(), color="black", lw=1.5, ls="--", label=f"Trung bình {pr.mean():.2f}")
+    ax.set_xlabel("Giá thuê (triệu/tháng)")
+    ax.set_ylabel("Số tin")
+    ax.set_title(f"Phân phối giá lệch phải (skew = {pr.skew():.2f})", fontweight="bold")
+    ax.legend(fontsize=8)
+    ax = axes[1]
+    ax.boxplot(pr, vert=True, widths=0.5, patch_artist=True,
+               boxprops={"facecolor": BLUE, "alpha": 0.6}, medianprops={"color": ORANGE, "lw": 2},
+               flierprops={"marker": "o", "markersize": 3, "alpha": 0.4})
+    ax.set_xticks([])
+    ax.set_ylabel("Giá thuê (triệu/tháng)")
+    ax.set_title(f"Boxplot: {K['target']['n_above_whisker']} tin > {upper:.1f} tr", fontweight="bold")
+    ax = axes[2]
+    ax.hist(np.log(pr), bins=40, color=BLUE)
+    ax.set_xlabel("log(giá)")
+    ax.set_title(f"Sau log: skew = {np.log(pr).skew():.2f}", fontweight="bold")
+    save(fig, "fig_b4_target_distribution.png")
+
+    # ---------------- (b5) Tương quan Pearson & Spearman ----------------
+    num = {"price_million": "Giá", "size_m2": "Diện tích", "dist_to_q1_km": "KC tới Q.1",
+           "dist_to_vnuhcm_km": "KC tới ĐHQG", "n_images": "Số ảnh", "body_length": "Độ dài mô tả",
+           "listing_age_days": "Tuổi tin", "deposit_million": "Tiền cọc"}
+    num = {c: v for c, v in num.items() if c in rooms.columns}
+    sub = rooms[list(num)].rename(columns=num)
+    pear, spear = sub.corr("pearson"), sub.corr("spearman")
+    corr_rows = []
+    for c in sub.columns[1:]:
+        v = sub[["Giá", c]].dropna()
+        r, pr_ = stats.pearsonr(v["Giá"], v[c])
+        s, ps_ = stats.spearmanr(v["Giá"], v[c])
+        corr_rows.append({"feature": c, "pearson_r": round(r, 3), "pearson_p": float(pr_),
+                          "spearman_rho": round(s, 3), "spearman_p": float(ps_)})
+    K["correlation_with_price"] = corr_rows
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5.6))
+    for ax, m, name in [(axes[0], pear, "Pearson r"), (axes[1], spear, "Spearman ρ")]:
+        im = ax.imshow(m.values, cmap="RdBu_r", vmin=-1, vmax=1)
+        ax.set_xticks(range(len(m)), m.columns, rotation=45, ha="right", fontsize=8)
+        ax.set_yticks(range(len(m)), m.index, fontsize=8)
+        for i in range(len(m)):
+            for j in range(len(m)):
+                ax.text(j, i, f"{m.values[i, j]:.2f}", ha="center", va="center", fontsize=7,
+                        color="white" if abs(m.values[i, j]) > 0.6 else "black")
+        ax.set_title(f"Ma trận tương quan {name} (phòng, n={len(rooms):,})", fontweight="bold")
+        ax.grid(False)
+    fig.colorbar(im, ax=axes, shrink=0.8)
+    FIG.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIG / "fig_b5_correlation.png", bbox_inches="tight")
+    plt.close(fig)
+    print("  saved", FIG / "fig_b5_correlation.png")
+
+    # ---------------- (b6) ANOVA một yếu tố (bổ trợ Kruskal-Wallis) ----------------
+    anova = {}
+    for col, lab in [("area_group", "Quận/huyện"), ("furnishing_status", "Nội thất"),
+                     ("market_cluster", "Phân khúc K-Means"), ("seller_type", "Loại người đăng")]:
+        gs = [g.values for _, g in rooms.groupby(col)["price_per_m2_k"] if len(g) >= 10]
+        f, p_ = stats.f_oneway(*gs)
+        hk, pk = stats.kruskal(*gs)
+        anova[lab] = {"k_groups": len(gs), "F": round(f, 1), "p_anova": float(p_),
+                      "H": round(hk, 1), "p_kruskal": float(pk)}
+    K["anova_ppm2"] = anova
 
     OUT_JSON.write_text(json.dumps(K, ensure_ascii=False, indent=2, default=float), encoding="utf-8")
     print("  saved", OUT_JSON)
