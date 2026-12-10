@@ -1,0 +1,423 @@
+% ==============================================================================
+% IE313 - PHÂN TÍCH VÀ TRỰC QUAN DỮ LIỆU (UIT - VNU-HCM)
+% ĐỒ ÁN: PHÂN TÍCH VÀ DỰ ĐOÁN GIÁ THUÊ PHÒNG TRỌ TẠI TP.HCM VÀ BÌNH DƯƠNG
+%
+% Format theo slide mẫu "CV (4).pdf":
+%   - Beamer 16:9, cỡ chữ gốc 11pt, theme Madrid
+%   - Phông DejaVu Sans Condensed, biên dịch bằng XeLaTeX
+%   - Footer 3 ô: môn học | tên phần | số trang
+%
+% BIÊN DỊCH: XeLaTeX (Overleaf: Menu -> Settings -> Compiler -> XeLaTeX).
+% ==============================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% --- PHÔNG CHỮ ----------------------------------------------------------------
+\usepackage{iftex}
+\ifPDFTeX
+  \GenericError{}{Sai compiler: slide nay can XeLaTeX de dung dung phong DejaVu Sans Condensed}%
+    {Overleaf: Menu > Settings > Compiler > XeLaTeX, roi Recompile.}{}
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+  \setsansfont{DejaVu Sans Condensed}
+\fi
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[most]{tcolorbox}
+
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+% --- THEME --------------------------------------------------------------------
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamersize{text margin left=1em, text margin right=1em}
+\setbeamerfont{title}{size=\Large}
+\setbeamerfont{subtitle}{size=\small}
+\setbeamerfont{block title}{size=\normalsize}
+
+\definecolor{mainblue}{rgb}{0.2,0.2,0.7}
+
+% Footer: môn học | tên phần hiện tại | số trang
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+      \usebeamerfont{author in head/foot}IE313 (Data Analysis \& Visualization)%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.34\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}\insertsection%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.25ex,dp=1ex,right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace*{2ex}%
+    \end{beamercolorbox}}%
+  \vskip0pt%
+}
+
+% Slide chuyển phần (giống slide mẫu)
+\AtBeginSection[]{%
+  \begin{frame}
+    \vskip0pt plus 1fill
+    {\centering\LARGE\bfseries\usebeamercolor[fg]{structure}\insertsectionhead\par}
+    \vskip0pt plus 1.4fill
+  \end{frame}%
+}
+
+% --- SƠ ĐỒ QUY TRÌNH ----------------------------------------------------------
+% Bước trong sơ đồ: \begin{stepbox}[tùy chọn]{rộng}{tiêu đề} ... \end{stepbox}
+\newtcolorbox{stepbox}[3][]{nobeforeafter, box align=center,
+  width=#2, arc=1.5mm, boxrule=0.6pt, colframe=mainblue, colback=white,
+  colbacktitle=mainblue, coltitle=white, fonttitle=\bfseries\footnotesize,
+  title={#3}, halign title=center, halign=center, valign=center,
+  fontupper=\footnotesize, left=1mm, right=1mm, #1}
+
+\newcommand{\rarr}{\tikz[baseline=-0.5ex]\draw[-{Stealth[length=2.2mm]},semithick,mainblue](0,0)--(0.4,0);}
+\newcommand{\larr}{\tikz[baseline=-0.5ex]\draw[{Stealth[length=2.2mm]}-,semithick,mainblue](0,0)--(0.4,0);}
+\newcommand{\darr}{\tikz\draw[-{Stealth[length=2.2mm]},semithick,mainblue](0,0)--(0,-0.4);}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.3}
+
+% --- THÔNG TIN TRANG BÌA ------------------------------------------------------
+\title{Phân tích và dự đoán giá thuê phòng trọ\\tại TP.HCM và Bình Dương từ dữ liệu Chợ Tốt}
+\subtitle{Đồ án môn IE313 -- Phân tích và trực quan dữ liệu}
+\author[Huy Hoàng, Huy Hoàng]{Trương Huy Hoàng -- 24520574 \and Lê Huy Hoàng -- 24520541}
+\institute{%
+  Khoa Khoa học và Kỹ thuật Thông tin \\
+  Trường Đại học Công nghệ thông tin (UIT) \\
+  Đại học quốc gia Thành phố Hồ Chí Minh (VNU-HCM)}
+\date{Tháng 12 năm 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Nội dung báo cáo}
+  \tableofcontents
+\end{frame}
+
+% ==============================================================================
+\section{Giới thiệu bài toán}
+% ==============================================================================
+\begin{frame}{Bài toán và mục tiêu}
+\begin{block}{Bài toán}
+  Người thuê khó biết một phòng trọ có giá hợp lý hay không.
+  Từ thông tin trong tin đăng (vị trí, diện tích, nội thất, tiện ích, người đăng),
+  cần phân tích và ước lượng giá thuê theo tháng.
+\end{block}
+\vspace{2mm}
+\begin{block}{Mục tiêu}
+  \begin{enumerate}
+    \item Tìm các yếu tố liên quan đến giá thuê phòng trọ
+    \item Xây dựng mô hình dự đoán giá thuê từ thông tin tin đăng
+  \end{enumerate}
+\end{block}
+\end{frame}
+
+% ==============================================================================
+\section{Thu thập và mô tả dữ liệu}
+% ==============================================================================
+\begin{frame}{Quy trình thu thập dữ liệu}
+\centering
+\begin{stepbox}[equal height group=crawl]{4.55cm}{1. Xác định nguồn}
+  API công khai Chợ Tốt\\ mục Phòng trọ (cg=1050)\\ TP.HCM và Bình Dương
+\end{stepbox}\,\rarr\,%
+\begin{stepbox}[equal height group=crawl]{4.55cm}{2. Chia theo quận/huyện}
+  30 quận/huyện (area\_v2)\\ tránh giới hạn\\ số trang của API
+\end{stepbox}\,\rarr\,%
+\begin{stepbox}[equal height group=crawl]{4.55cm}{3. Gọi API theo trang}
+  50 tin/trang\\ tối đa 300 tin/quận\\ nghỉ 0,35 s giữa 2 lần gọi\\ lỗi: thử lại tối đa 3 lần
+\end{stepbox}
+
+\vspace{1mm}
+{\hfill\darr\hspace{2.3cm}}
+\vspace{1mm}
+
+\begin{stepbox}[equal height group=crawl]{4.55cm}{6. Xuất file phân tích}
+  chọn 23 cột cần dùng\\ xuất CSV: 13.249 dòng
+\end{stepbox}\,\larr\,%
+\begin{stepbox}[equal height group=crawl]{4.55cm}{5. Gộp các đợt}
+  gộp 10 đợt\\ khử trùng theo ad\_id\\ giữ bản ghi mới nhất
+\end{stepbox}\,\larr\,%
+\begin{stepbox}[equal height group=crawl]{4.55cm}{4. Lưu và kiểm tra đợt}
+  lưu JSON Lines theo ngày\\ 10/11, 21/11 -- 01/12/2026\\ đợt thiếu tin: crawl lại
+\end{stepbox}
+\end{frame}
+
+\begin{frame}{Mô tả bộ dữ liệu}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{Tổng quan}
+      \begin{itemize}
+        \item 13.249 tin × 23 cột
+        \item TP.HCM 12.567 tin, Bình Dương 682 tin
+        \item Nhóm cột: mã định danh, thời gian, vị trí, giá -- diện tích, nội thất, người đăng, tiêu đề -- mô tả
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.52\textwidth}
+    \begin{block}{Vấn đề cần xử lý}
+      \begin{itemize}
+        \item Khuyết: tiền cọc 30,7\%, nội thất 30,2\%; diện tích khuyết 44,4\% ở Bình Dương
+        \item Giá trị sai: giá 8.700 triệu/tháng, diện tích hàng tỷ m²
+        \item Môi giới đăng trùng cùng một phòng
+        \item Tin KTX, ở ghép tính giá theo giường
+        \item Tiện ích chỉ nằm trong tiêu đề, mô tả
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+\section{Phương pháp và tiền xử lý}
+% ==============================================================================
+\begin{frame}{Quy trình phân tích}
+\centering
+\begin{stepbox}[equal height group=pipe]{2.6cm}{Thu thập}
+  crawl API Chợ Tốt\\ 10 đợt\\ 13.249 tin
+\end{stepbox}\rarr%
+\begin{stepbox}[equal height group=pipe]{2.6cm}{Tiền xử lý}
+  khử trùng lặp\\ lọc giá trị sai\\ IQR theo quận\\ tạo đặc trưng
+\end{stepbox}\rarr%
+\begin{stepbox}[equal height group=pipe]{2.6cm}{Phân tích\\thăm dò}
+  thống kê mô tả\\ phân phối\\ tương quan\\ ANOVA
+\end{stepbox}\rarr%
+\begin{stepbox}[equal height group=pipe]{2.6cm}{Xây dựng\\mô hình}
+  Baseline\\ Ridge\\ Random Forest\\ LightGBM
+\end{stepbox}\rarr%
+\begin{stepbox}[equal height group=pipe]{2.6cm}{Đánh giá}
+  Train/Test 80/20\\ CV 5-fold\\ R², MAE,\\ RMSE, MAPE
+\end{stepbox}
+\end{frame}
+
+\begin{frame}{Làm sạch dữ liệu và tạo đặc trưng}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.55\textwidth}
+    \begin{block}{Số tin còn lại sau từng bước}
+      \footnotesize
+      \begin{tabularx}{\linewidth}{Y r r}
+        \toprule
+        \textbf{Bước làm sạch} & \textbf{Còn lại} & \textbf{Loại bỏ} \\
+        \midrule
+        Dữ liệu thô & 13.249 & -- \\
+        Khử trùng lặp & 12.743 & 506 \\
+        Lọc giá 0,5--25 tr, diện tích 5--120 m² & 12.481 & 262 \\
+        Lọc ngoại lai IQR theo từng quận & 11.989 & 492 \\
+        \bottomrule
+      \end{tabularx}
+    \end{block}
+  \end{column}
+  \begin{column}{0.42\textwidth}
+    \begin{block}{Tạo đặc trưng}
+      \begin{itemize}
+        \item Khoảng cách tới Q.1 và ĐHQG
+        \item 4 tiện ích tìm bằng từ khóa
+        \item Mặt tiền, hẻm, loại người đăng
+        \item Tách riêng 390 tin KTX / ở ghép
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+\section{Phân tích thăm dò}
+% ==============================================================================
+\begin{frame}{Phân phối giá thuê}
+\centering
+\includegraphics[width=\textwidth,height=4cm,keepaspectratio]{images/price_distribution.png}
+\vspace{1mm}
+\begin{block}{Nhận xét}
+  \begin{itemize}
+    \item Lệch phải: trung bình 3,83 tr > trung vị 3,60 tr; 77\% tin trong khoảng 2--5 tr → dùng log(giá) cho Ridge
+    \item 78,2\% tin có tiền cọc đúng 1 tháng → loại tiền cọc khỏi mô hình (rò rỉ)
+  \end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Tương quan với giá thuê}
+\begin{columns}[c,onlytextwidth]
+  \begin{column}{0.6\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=6.3cm,keepaspectratio]{images/correlation.png}
+  \end{column}
+  \begin{column}{0.37\textwidth}
+    \begin{block}{Nhận xét}
+      \begin{itemize}
+        \item Diện tích: r = 0,61
+        \item Khoảng cách tới Q.1: r = −0,46
+        \item Số ảnh, khoảng cách tới ĐHQG: tương quan yếu
+        \item Tiền cọc: ρ = 0,83 → rò rỉ, không dùng
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{ANOVA: biến nhóm nào làm giá khác biệt?}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.55\textwidth}
+    \footnotesize
+    \begin{tabularx}{\linewidth}{Y r r r}
+      \toprule
+      \textbf{Biến nhóm} & \textbf{F} & \textbf{p} & \textbf{η²} \\
+      \midrule
+      Quận/huyện & 150,8 & < 0,001 & 23,8\% \\
+      Vành đai khoảng cách & 631,8 & < 0,001 & 21,4\% \\
+      Tình trạng nội thất & 899,4 & < 0,001 & 13,4\% \\
+      Loại người đăng & 163,2 & < 0,001 & 2,7\% \\
+      Có gác lửng & 294,4 & < 0,001 & 2,5\% \\
+      Có máy lạnh & 5,6 & 0,018 & 0,05\% \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+  \begin{column}{0.42\textwidth}
+    \begin{block}{Nhận xét}
+      \begin{itemize}
+        \item Vị trí (quận, vành đai) giải thích nhiều nhất
+        \item Tiện ích có p nhỏ nhưng η² rất nhỏ
+        \item Phòng có gác lửng trông rẻ hơn vì nằm xa trung tâm (7,8 km so với 6,5 km), không phải do gác
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Giá theo khu vực, nội thất và người đăng}
+\begin{columns}[c,onlytextwidth]
+  \begin{column}{0.64\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=6.6cm,keepaspectratio]{images/price_by_group.png}
+  \end{column}
+  \begin{column}{0.33\textwidth}
+    \begin{block}{Nhận xét}
+      \begin{itemize}
+        \item Đơn giá giảm từ 183 xuống 100 nghìn/m² khi ra xa trung tâm
+        \item Quận 1: 200 nghìn/m², Thuận An: 93 nghìn/m²
+        \item Đầy đủ nội thất 4,0 tr, nhà trống 2,7 tr
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+\section{Mô hình dự đoán}
+% ==============================================================================
+\begin{frame}{Các mô hình so sánh}
+\begin{block}{Mô hình cơ sở (Baseline) -- mốc để so sánh}
+  \begin{itemize}
+    \item Không học gì phức tạp, chỉ dựa vào quận và diện tích:\\[1mm]
+      \hspace*{1em}\textbf{Giá dự đoán = đơn giá trung vị của quận × diện tích phòng}
+    \item Đơn giá trung vị của mỗi quận chỉ tính trên tập huấn luyện
+    \item Ví dụ: phòng 25 m² ở Quận 1 (200 nghìn/m²) → 200 × 25 = 5,0 triệu/tháng
+    \item Mô hình học máy phải tốt hơn baseline mới có ý nghĩa
+  \end{itemize}
+\end{block}
+\vspace{2mm}
+\begin{block}{Ba mô hình học máy}
+  \begin{itemize}
+    \item Ridge: hồi quy tuyến tính có điều chuẩn, dự đoán log(giá)
+    \item Random Forest: trung bình của 300 cây quyết định
+    \item LightGBM: các cây quyết định học nối tiếp, cây sau sửa lỗi cây trước
+  \end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Kết quả mô hình (tập kiểm tra 20\%)}
+\small
+\begin{tabularx}{\textwidth}{Y r r r r}
+  \toprule
+  \textbf{Mô hình} & \textbf{R² train} & \textbf{R² test} & \textbf{MAE (tr)} & \textbf{MAPE} \\
+  \midrule
+  Baseline (đơn giá quận × diện tích) & 0,423 & 0,400 & 0,796 & 22,6\% \\
+  Ridge (log giá) & 0,560 & 0,519 & 0,680 & 19,2\% \\
+  Random Forest & 0,847 & 0,636 & 0,618 & 18,0\% \\
+  \textbf{LightGBM} & 0,701 & \textbf{0,650} & \textbf{0,613} & \textbf{17,9\%} \\
+  \bottomrule
+\end{tabularx}
+\normalsize
+\vspace{3mm}
+\begin{block}{Nhận xét}
+  \begin{itemize}
+    \item LightGBM tốt nhất: R² 0,650, CV 5-fold 0,637 → ổn định
+    \item Random Forest học thuộc dữ liệu huấn luyện: R² train 0,847 so với test 0,636
+    \item Chia 80/20 phân tầng theo quận, không dùng tiền cọc
+  \end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Đóng góp của từng nhóm đặc trưng}
+\centering
+\includegraphics[width=\textwidth,height=4.3cm,keepaspectratio]{images/feature_contribution.png}
+\vspace{1mm}
+\begin{block}{Nhận xét}
+  \begin{itemize}
+    \item R² test: diện tích + quận 0,584 → thêm khoảng cách 0,611 → thêm nội thất, tiện ích 0,649
+    \item Thêm tiền cọc: 0,904 nhưng là kết quả không thật (rò rỉ)
+  \end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Phân tích sai số}
+\centering
+\includegraphics[width=\textwidth,height=4.3cm,keepaspectratio]{images/error_analysis.png}
+\vspace{1mm}
+\begin{block}{Nhận xét}
+  \begin{itemize}
+    \item 69\% tin có sai số dưới 20\%; phân khúc 2,5--6 tr có MAPE 12--14\%
+    \item Kém ở hai đầu: dưới 2,5 tr (MAPE 35\%) và trên 6 tr (MAE 1,64 tr)
+  \end{itemize}
+\end{block}
+\end{frame}
+
+% ==============================================================================
+\section{Kết luận}
+% ==============================================================================
+\begin{frame}{Kết luận và hạn chế}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.47\textwidth}
+    \begin{block}{Kết luận}
+      \begin{itemize}
+        \item Vị trí và diện tích quyết định giá nhiều nhất
+        \item So sánh hai nhóm đơn thuần có thể sai (ví dụ gác lửng)
+        \item Cần loại tiền cọc và tin KTX trước khi xây mô hình
+        \item LightGBM: R² 0,65, sai số khoảng 0,61 tr/tháng
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \begin{block}{Hạn chế}
+      \begin{itemize}
+        \item Giá niêm yết, khoảng 3 tuần, một nền tảng
+        \item Tối đa 300 tin/quận mỗi đợt; Bình Dương ít mẫu
+        \item Tiện ích nhận diện bằng từ khóa
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Demo}
+\begin{itemize}
+  \item Notebook đã chạy sẵn: nạp dữ liệu → làm sạch → EDA, ANOVA → mô hình → đánh giá
+  \item File nộp: \texttt{NhomXX\_Code.ipynb} và \texttt{NhomXX\_Data.csv} (đặt cùng thư mục)
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+  \vskip0pt plus 1fill
+  {\centering\LARGE\bfseries\usebeamercolor[fg]{structure}Cảm ơn thầy đã lắng nghe!\par}
+  \vskip0pt plus 1.4fill
+\end{frame}
+
+\end{document}
