@@ -192,7 +192,7 @@
   thống kê mô tả\\ phân phối\\ tương quan\\ ANOVA
 \end{stepbox}\rarr%
 \begin{stepbox}[equal height group=pipe]{2.6cm}{Xây dựng\\mô hình}
-  Baseline\\ Ridge\\ Random Forest\\ LightGBM
+  Baseline\\ Ridge\\ Random Forest\\ LightGBM\\ chọn tham số
 \end{stepbox}\rarr%
 \begin{stepbox}[equal height group=pipe]{2.6cm}{Đánh giá}
   Train/Test 80/20\\ CV 5-fold\\ R², MAE,\\ RMSE, MAPE
@@ -333,6 +333,19 @@
 \end{block}
 \end{frame}
 
+\begin{frame}{Chọn siêu tham số cho LightGBM}
+\centering
+\includegraphics[width=\textwidth,height=3.9cm,keepaspectratio]{images/hyperparam_tuning.png}
+\vspace{1mm}
+\begin{block}{Nhận xét (5-fold CV trên tập train, không dùng tập test)}
+  \begin{itemize}
+    \item Số cây: validation R² cao nhất ở 400 cây (0,637); thêm cây thì train tăng nhưng validation giảm → overfit
+    \item Số lá: 15 lá tốt nhất; 127 lá cho train 0,86 nhưng validation chỉ 0,62
+    \item Chọn 400 cây, 15 lá, learning rate 0,03
+  \end{itemize}
+\end{block}
+\end{frame}
+
 \begin{frame}{Kết quả mô hình (tập kiểm tra 20\%)}
 \small
 \begin{tabularx}{\textwidth}{Y r r r r}
@@ -356,16 +369,40 @@
 \end{block}
 \end{frame}
 
+\begin{frame}{Learning curve của LightGBM}
+\begin{columns}[c,onlytextwidth]
+  \begin{column}{0.55\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=6.3cm,keepaspectratio]{images/learning_curve.png}
+  \end{column}
+  \begin{column}{0.42\textwidth}
+    \begin{block}{Nhận xét}
+      \begin{itemize}
+        \item Khi tăng số mẫu huấn luyện: train R² giảm từ 0,81 xuống 0,71, validation R² tăng từ 0,59 lên 0,63
+        \item Khoảng cách train -- validation thu hẹp còn khoảng 0,07 → không overfit nặng
+        \item Validation tăng chậm dần → thêm dữ liệu chỉ cải thiện ít
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
 \begin{frame}{Đóng góp của từng nhóm đặc trưng}
-\centering
-\includegraphics[width=\textwidth,height=4.3cm,keepaspectratio]{images/feature_contribution.png}
-\vspace{1mm}
-\begin{block}{Nhận xét}
-  \begin{itemize}
-    \item R² test: diện tích + quận 0,584 → thêm khoảng cách 0,611 → thêm nội thất, tiện ích 0,649
-    \item Thêm tiền cọc: 0,904 nhưng là kết quả không thật (rò rỉ)
-  \end{itemize}
-\end{block}
+\begin{columns}[c,onlytextwidth]
+  \begin{column}{0.6\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=6.3cm,keepaspectratio]{images/feature_contribution.png}
+  \end{column}
+  \begin{column}{0.37\textwidth}
+    \begin{block}{Nhận xét}
+      \begin{itemize}
+        \item R² test tăng dần: 0,584 → 0,611 → 0,649 khi thêm khoảng cách, nội thất, tiện ích
+        \item Mặt tiền, hẻm gần như không thêm gì (0,650)
+        \item Thêm tiền cọc: 0,904 nhưng là kết quả không thật (rò rỉ)
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}{Phân tích sai số}
