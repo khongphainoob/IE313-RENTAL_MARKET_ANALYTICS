@@ -329,13 +329,26 @@
     \item Ridge: hồi quy tuyến tính có điều chuẩn, dự đoán log(giá)
     \item Random Forest: trung bình của 300 cây quyết định
     \item LightGBM: các cây quyết định học nối tiếp, cây sau sửa lỗi cây trước
+    \item Tham số của mỗi mô hình chọn bằng 5-fold CV trên tập train
   \end{itemize}
 \end{block}
 \end{frame}
 
-\begin{frame}{Chọn siêu tham số cho LightGBM}
+\begin{frame}{Chọn siêu tham số: Ridge và Random Forest}
 \centering
-\includegraphics[width=\textwidth,height=3.9cm,keepaspectratio]{images/hyperparam_tuning.png}
+\includegraphics[width=\textwidth,height=3.9cm,keepaspectratio]{images/tuning_ridge_rf.png}
+\vspace{1mm}
+\begin{block}{Nhận xét (5-fold CV trên tập train, không dùng tập test)}
+  \begin{itemize}
+    \item Ridge: validation R² cao nhất ở alpha = 1000 (0,572); alpha = 10000 quá mạnh → cả train và validation giảm
+    \item Random Forest: lá 1 mẫu cho train 0,94 nhưng validation chỉ 0,61 (học thuộc); chọn min\_samples\_leaf = 5 (0,625)
+  \end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Chọn siêu tham số: LightGBM}
+\centering
+\includegraphics[width=\textwidth,height=3.9cm,keepaspectratio]{images/tuning_lightgbm.png}
 \vspace{1mm}
 \begin{block}{Nhận xét (5-fold CV trên tập train, không dùng tập test)}
   \begin{itemize}
@@ -353,9 +366,9 @@
   \textbf{Mô hình} & \textbf{R² train} & \textbf{R² test} & \textbf{MAE (tr)} & \textbf{MAPE} \\
   \midrule
   Baseline (đơn giá quận × diện tích) & 0,423 & 0,400 & 0,796 & 22,6\% \\
-  Ridge (log giá) & 0,560 & 0,519 & 0,680 & 19,2\% \\
-  Random Forest & 0,847 & 0,636 & 0,618 & 18,0\% \\
-  \textbf{LightGBM} & 0,701 & \textbf{0,650} & \textbf{0,613} & \textbf{17,9\%} \\
+  Ridge (log giá, alpha = 1000) & 0,574 & 0,547 & 0,677 & 19,3\% \\
+  Random Forest (min\_samples\_leaf = 5) & 0,793 & 0,638 & 0,618 & 18,0\% \\
+  \textbf{LightGBM (400 cây, 15 lá)} & 0,701 & \textbf{0,650} & \textbf{0,613} & \textbf{17,9\%} \\
   \bottomrule
 \end{tabularx}
 \normalsize
@@ -363,7 +376,7 @@
 \begin{block}{Nhận xét}
   \begin{itemize}
     \item LightGBM tốt nhất: R² 0,650, CV 5-fold 0,637 → ổn định
-    \item Random Forest học thuộc dữ liệu huấn luyện: R² train 0,847 so với test 0,636
+    \item Random Forest vẫn chênh lệch train -- test lớn: R² train 0,793 so với test 0,638
     \item Chia 80/20 phân tầng theo quận, không dùng tiền cọc
   \end{itemize}
 \end{block}
